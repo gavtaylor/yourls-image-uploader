@@ -3,7 +3,7 @@
 Plugin Name: Image Uploader
 Plugin URI: https://github.com/gavtaylor/yourls-image-uploader
 Description: Paste, drop or choose an image on an admin page, and share its address or a short link to it.
-Version: 0.1.2
+Version: 0.1.3
 Author: Gavin Taylor
 Author URI: https://gavtaylor.uk
 */
@@ -12,7 +12,7 @@ if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
 // Everything here is prefixed gavtaylor_image_uploader_ (gavtaylor-iu- in HTML), so it
 // can't clash with YOURLS or another plugin.
-const GAVTAYLOR_IMAGE_UPLOADER_VERSION  = '0.1.2';
+const GAVTAYLOR_IMAGE_UPLOADER_VERSION  = '0.1.3';
 const GAVTAYLOR_IMAGE_UPLOADER_PAGE     = 'gavtaylor_image_uploader';
 const GAVTAYLOR_IMAGE_UPLOADER_DOMAIN   = 'gavtaylor_image_uploader'; // for translations
 const GAVTAYLOR_IMAGE_UPLOADER_PER_PAGE = 24;
@@ -404,15 +404,7 @@ function gavtaylor_image_uploader_page() {
             } ?>
         </ul>
 
-        <?php if ( $pages > 1 ) { ?>
-            <nav class="gavtaylor-iu-pages" aria-label="<?php yourls_esc_attr_e( 'Pages of images', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?>">
-                <?php
-                gavtaylor_image_uploader_page_link( $number - 1, $number > 1, yourls__( 'Newer', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
-                echo '<span>' . yourls_s( 'Page %1$s of %2$s', $number, $pages, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) . '</span>';
-                gavtaylor_image_uploader_page_link( $number + 1, $number < $pages, yourls__( 'Older', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
-                ?>
-            </nav>
-        <?php } ?>
+        <?php gavtaylor_image_uploader_page_links( $number, $pages ); ?>
 
         <dialog id="gavtaylor-iu-dialog" class="gavtaylor-iu-dialog" aria-labelledby="gavtaylor-iu-dialog-title" aria-describedby="gavtaylor-iu-dialog-text">
             <h3 id="gavtaylor-iu-dialog-title"><?php yourls_e( 'Delete this image?', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></h3>
@@ -431,13 +423,37 @@ function gavtaylor_image_uploader_page_url() {
     return yourls_admin_url( 'plugins.php?page=' . GAVTAYLOR_IMAGE_UPLOADER_PAGE );
 }
 
-function gavtaylor_image_uploader_page_link( $number, $enabled, $label ) {
-    if ( $enabled ) {
-        $url = gavtaylor_image_uploader_page_url() . '&p=' . $number;
-        printf( '<a class="gavtaylor-iu-button" href="%s">%s</a>', yourls_esc_attr( $url ), $label );
-    } else {
-        echo '<span></span>';
+/** Page numbers, with the same choice of pages as YOURLS's own list of links. */
+function gavtaylor_image_uploader_page_links( $number, $pages ) {
+    if ( $pages < 2 ) {
+        return;
     }
+    $start = max( min( $pages - 4, $number - 2 ), 1 );
+    $end   = min( max( 5, $number + 2 ), $pages );
+
+    printf( '<nav class="gavtaylor-iu-pages" aria-label="%s">', yourls_esc_attr__( 'Pages of images', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
+    echo '<p>' . sprintf( yourls_n( '%s page', '%s pages', $pages, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $pages ) . '</p><ul>';
+    if ( $start > 1 ) {
+        gavtaylor_image_uploader_page_link( 1, yourls__( '&laquo; First', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
+    }
+    for ( $i = $start; $i <= $end; $i++ ) {
+        gavtaylor_image_uploader_page_link( $i, $i, $i === $number );
+    }
+    if ( $end < $pages ) {
+        gavtaylor_image_uploader_page_link( $pages, yourls__( 'Last &raquo;', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
+    }
+    echo '</ul></nav>';
+}
+
+function gavtaylor_image_uploader_page_link( $number, $label, $current = false ) {
+    $about = is_int( $label ) ? yourls_s( 'Page %s', $label, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) : '';
+    printf(
+        '<li><a class="gavtaylor-iu-button" href="%s"%s%s>%s</a></li>',
+        yourls_esc_attr( gavtaylor_image_uploader_page_url() . '&p=' . $number ),
+        $about ? ' aria-label="' . yourls_esc_attr( $about ) . '"' : '',
+        $current ? ' aria-current="page"' : '',
+        $label
+    );
 }
 
 /** One image in the list. Also sent back after an upload, for the page to insert. */

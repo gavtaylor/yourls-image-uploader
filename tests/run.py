@@ -160,6 +160,28 @@ for bad in ('../../index.php', '../../user/config.php', '/etc/passwd', 'notes.tx
 listed = request(user, PAGE)[2].decode()
 check('only real images are listed', 'link.png' not in listed and 'run.php' not in listed and 'notes.txt' not in listed)
 
+# Page numbers. Enough old, empty images for ten pages or more
+def pages(number):
+    html = request(user, f'{PAGE}&p={number}')[2].decode()
+    nav = html[html.index('class="gavtaylor-iu-pages"'):].split('</nav>')[0]
+    current = re.findall(r'aria-current="page">(\d+)<', nav)
+    return html, current, re.findall(r'<a [^>]*[?;&]p=(\d+)"[^>]*>([^<]+)</a>', nav)
+
+
+container('sh', '-c', 'cd /var/www/yourls/i/ul && for i in $(seq 240); do touch -d 2001-01-01 page-test-$i.png; done')
+last = -(-sum(name.endswith(('.png', '.jpg', '.jpeg', '.gif')) for name in files()) // 24)
+html, current, shown = pages(1)
+check('page 1 links to 1-5 and the last', [int(n) for n, _ in shown] == [1, 2, 3, 4, 5, last] and current == ['1'], shown)
+html, current, shown = pages(6)
+check('page 6 links to the first, 4-8 and the last', [int(n) for n, _ in shown] == [1, 4, 5, 6, 7, 8, last] and current == ['6'], shown)
+html, current, shown = pages(last)
+check('the last page links to the first and the last five', [int(n) for n, _ in shown] == [1, *range(last - 4, last + 1)] and current == [str(last)], shown)
+check('the last page has images', 'class="gavtaylor-iu-card"' in html)
+check('a page past the end shows the last one', pages(9999)[1] == [str(last)])
+check('a page that is not a number shows the first', pages('x')[1] == ['1'])
+if not os.environ.get('KEEP_PAGES'):
+    container('sh', '-c', 'rm -f /var/www/yourls/i/ul/page-test-*.png')
+
 # Nothing in the image folder runs, and PHP can't change the plugin
 for path in ('run.php', 'notes.txt'):
     check(f'{path} in the image folder is refused', request(anonymous, f'{SITE}/i/ul/{path}')[0] == 403)

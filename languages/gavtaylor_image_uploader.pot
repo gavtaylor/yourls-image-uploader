@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: YOURLS Image Uploader\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 18:24+0000\n"
+"POT-Creation-Date: 2026-12-26 20:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -170,72 +170,79 @@ msgstr ""
 msgid "No images yet."
 msgstr ""
 
-#: plugin.php:408
-msgid "Pages of images"
-msgstr ""
-
 #: plugin.php:410
-msgid "Newer"
-msgstr ""
-
-#: plugin.php:411
-#, php-format
-msgid "Page %1$s of %2$s"
-msgstr ""
-
-#: plugin.php:412
-msgid "Older"
-msgstr ""
-
-#: plugin.php:418
 msgid "Delete this image?"
 msgstr ""
 
-#: plugin.php:422
+#: plugin.php:414
 msgid "Cancel"
 msgstr ""
 
-#: plugin.php:423 plugin.php:482
+#: plugin.php:415 plugin.php:498
 msgid "Delete"
 msgstr ""
 
-#: plugin.php:459
+#: plugin.php:434
+msgid "Pages of images"
+msgstr ""
+
+#: plugin.php:435
+#, php-format
+msgid "%s page"
+msgid_plural "%s pages"
+msgstr[0] ""
+msgstr[1] ""
+
+#: plugin.php:437
+msgid "&laquo; First"
+msgstr ""
+
+#: plugin.php:443
+msgid "Last &raquo;"
+msgstr ""
+
+#: plugin.php:449
+#, php-format
+msgid "Page %s"
+msgstr ""
+
+#: plugin.php:475
 msgid "Image address"
 msgstr ""
 
-#: plugin.php:461
+#: plugin.php:477
 msgid "Copy"
 msgstr ""
 
-#: plugin.php:467
+#: plugin.php:483
 #, php-format
 msgid "Copy %s"
 msgstr ""
 
-#: plugin.php:468
+#: plugin.php:484
 msgid "Copy link"
 msgstr ""
 
-#: plugin.php:470
+#: plugin.php:486
 msgid "Short link"
 msgstr ""
 
-#: plugin.php:474
+#: plugin.php:490
 #, php-format
 msgid "%s click"
 msgid_plural "%s clicks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: plugin.php:475
+#: plugin.php:491
 #, php-format
 msgid "statistics for %s"
 msgstr ""
 
-#: plugin.php:480
+#: plugin.php:496
 msgid "Create link"
 msgstr ""
 
-#: plugin.php:500
+#: plugin.php:516
 msgid "Copied"
 msgstr ""

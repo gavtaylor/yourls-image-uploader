@@ -67,8 +67,11 @@
 .gavtaylor-iu-button[data-copied]::after { content: attr(data-copied); }
 .gavtaylor-iu-button[data-copied]::before, .gavtaylor-iu-button[data-copied]::after { height: 0; overflow: hidden; visibility: hidden; }
 
-.gavtaylor-iu-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
-.gavtaylor-iu-pages > * { flex: 1; text-align: center; }
+.gavtaylor-iu-pages { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.gavtaylor-iu-pages p { margin: 0; }
+.gavtaylor-iu-pages ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.gavtaylor-iu-pages .gavtaylor-iu-button { width: 100%; min-width: 44px; padding: 8px 10px; white-space: nowrap; }
+.gavtaylor-iu-pages [aria-current] { color: #fff; background: #1f6a91; }
 
 .gavtaylor-iu-dialog { width: min(420px, calc(100vw - 32px)); padding: 20px; border: 1px solid #1f6a91; border-radius: 8px; }
 .gavtaylor-iu-dialog::backdrop { background: rgb(0 0 0 / .6); }
@@ -84,5 +87,8 @@
     #gavtaylor-iu-drop .gavtaylor-iu-button { width: 100%; }
     .gavtaylor-iu-check { width: 100%; justify-content: center; }
     .gavtaylor-iu-list { grid-template-columns: 1fr; }
+    .gavtaylor-iu-pages { flex-direction: column; align-items: stretch; gap: 8px; text-align: center; }
+    .gavtaylor-iu-pages li { flex: 1 1 auto; }
+    .gavtaylor-iu-pages .gavtaylor-iu-button { min-width: 32px; padding: 8px 4px; }
     .gavtaylor-iu-address { font-size: 16px; } /* smaller makes iOS zoom in on focus */
 }
