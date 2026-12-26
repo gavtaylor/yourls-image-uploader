@@ -61,7 +61,11 @@
 }
 .gavtaylor-iu-stats:link, .gavtaylor-iu-stats:visited { display: inline-block; padding: 4px 0; color: #1f6a91; text-decoration: underline; }
 .gavtaylor-iu-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
-.gavtaylor-iu-actions .gavtaylor-iu-button { flex: 1 1 auto; padding: 8px 6px; }
+.gavtaylor-iu-actions .gavtaylor-iu-button { flex: 1 1 auto; flex-direction: column; padding: 8px 6px; }
+/* Keeps each copy button wide enough for both its labels, so the row stays still when they swap. */
+.gavtaylor-iu-button[data-copied]::before { content: attr(data-label); }
+.gavtaylor-iu-button[data-copied]::after { content: attr(data-copied); }
+.gavtaylor-iu-button[data-copied]::before, .gavtaylor-iu-button[data-copied]::after { height: 0; overflow: hidden; visibility: hidden; }
 
 .gavtaylor-iu-pages { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .gavtaylor-iu-pages > * { flex: 1; text-align: center; }

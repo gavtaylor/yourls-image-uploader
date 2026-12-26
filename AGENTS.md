@@ -28,7 +28,7 @@ The plugin follows YOURLS's [plugin guide](https://yourls.org/docs/development/p
   included, and `gavtaylor-iu-` in HTML and CSS. Never use `yourls_`.
 - Never print text directly: use `yourls__()` and its relatives with this plugin's text
   domain. The script's words come from `gavtaylor_image_uploader_script_text()`. Then run:
-  `xgettext -L PHP --from-code=UTF-8 -kyourls__ -kyourls_e -kyourls_s -kyourls_se -kyourls_esc_attr_e -kyourls_n:1,2 --package-name="YOURLS Image Uploader" -o languages/gavtaylor_image_uploader.pot plugin.php`
+  `xgettext -L PHP --from-code=UTF-8 -kyourls__ -kyourls_e -kyourls_s -kyourls_se -kyourls_esc_attr_e -kyourls_esc_attr__ -kyourls_n:1,2 --package-name="YOURLS Image Uploader" -o languages/gavtaylor_image_uploader.pot plugin.php`
 - Don't hardcode an address or path. Snake case, four spaces, spaces inside brackets.
 - Keep the README in the sample plugin's order.
 - The test copy runs with `YOURLS_DEBUG` on, which prints a wide log under every page: ignore

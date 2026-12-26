@@ -3,7 +3,7 @@
 Plugin Name: Image Uploader
 Plugin URI: https://github.com/gavtaylor/yourls-image-uploader
 Description: Paste, drop or choose an image on an admin page, and share its address or a short link to it.
-Version: 0.1.1
+Version: 0.1.2
 Author: Gavin Taylor
 Author URI: https://gavtaylor.uk
 */
@@ -12,7 +12,7 @@ if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
 // Everything here is prefixed gavtaylor_image_uploader_ (gavtaylor-iu- in HTML), so it
 // can't clash with YOURLS or another plugin.
-const GAVTAYLOR_IMAGE_UPLOADER_VERSION  = '0.1.1';
+const GAVTAYLOR_IMAGE_UPLOADER_VERSION  = '0.1.2';
 const GAVTAYLOR_IMAGE_UPLOADER_PAGE     = 'gavtaylor_image_uploader';
 const GAVTAYLOR_IMAGE_UPLOADER_DOMAIN   = 'gavtaylor_image_uploader'; // for translations
 const GAVTAYLOR_IMAGE_UPLOADER_PER_PAGE = 24;
@@ -354,7 +354,6 @@ function gavtaylor_image_uploader_script_text() {
         'failed'       => yourls__( 'Something went wrong on the server. Try again.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'empty_paste'  => yourls__( 'There is no image on the clipboard.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'empty_drop'   => yourls__( 'That was not an image file. Save the image first, or copy and paste it.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
-        'copied'       => yourls__( 'Copied', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'copy_failed'  => yourls__( 'Could not copy. The address is selected, so you can copy it yourself.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'link_created' => yourls__( 'Short link created.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'delete_text'  => yourls__( 'Links to it will stop working, and it can\'t be undone.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
@@ -496,11 +495,17 @@ function gavtaylor_image_uploader_address( $label, $url, $title, $attribute = ''
 
 /** A button, with what it acts on added for screen readers: the page has many alike. */
 function gavtaylor_image_uploader_button( $do, $label, $about, $class = '', $value = '' ) {
+    // A copy button's two labels. The stylesheet keeps room for the longer one.
+    $labels = $do === 'copy'
+        ? sprintf( 'data-label="%s" data-copied="%s"', yourls_esc_attr( $label ), yourls_esc_attr__( 'Copied', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) )
+        : '';
+
     return sprintf(
-        '<button type="button" class="gavtaylor-iu-button %s" data-do="%s" value="%s">%s<span class="gavtaylor-iu-hidden">, %s</span></button>',
+        '<button type="button" class="gavtaylor-iu-button %s" data-do="%s" value="%s" %s>%s<span class="gavtaylor-iu-hidden">, %s</span></button>',
         $class,
         $do,
         yourls_esc_attr( $value ),
+        $labels,
         yourls_esc_html( $label ),
         yourls_esc_html( $about )
     );

@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: YOURLS Image Uploader\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 18:07+0000\n"
+"POT-Creation-Date: 2026-12-26 18:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -16,7 +16,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: plugin.php:41 plugin.php:381
+#: plugin.php:41 plugin.php:380
 msgid "Images"
 msgstr ""
 
@@ -117,125 +117,125 @@ msgid "That was not an image file. Save the image first, or copy and paste it."
 msgstr ""
 
 #: plugin.php:357
-msgid "Copied"
-msgstr ""
-
-#: plugin.php:358
 msgid "Could not copy. The address is selected, so you can copy it yourself."
 msgstr ""
 
-#: plugin.php:359
+#: plugin.php:358
 msgid "Short link created."
 msgstr ""
 
-#: plugin.php:360
+#: plugin.php:359
 msgid "Links to it will stop working, and it can't be undone."
 msgstr ""
 
-#: plugin.php:361
+#: plugin.php:360
 msgid "This also deletes:"
 msgstr ""
 
-#: plugin.php:362
+#: plugin.php:361
 msgid "Image deleted."
 msgstr ""
 
-#: plugin.php:384
+#: plugin.php:383
 msgid ""
 "Images can't be saved: the image folder is missing, or PHP can't write to it."
 msgstr ""
 
-#: plugin.php:388
+#: plugin.php:387
 msgid "Paste or drop an image here"
 msgstr ""
 
-#: plugin.php:391
+#: plugin.php:390
 msgid "Choose images"
 msgstr ""
 
-#: plugin.php:393
+#: plugin.php:392
 #, php-format
 msgid "PNG, JPEG or GIF, up to %s"
 msgstr ""
 
-#: plugin.php:394
+#: plugin.php:393
 msgid "Create a short link"
 msgstr ""
 
-#: plugin.php:396
+#: plugin.php:395
 msgid "This page needs JavaScript."
 msgstr ""
 
-#: plugin.php:400
+#: plugin.php:399
 msgid "Uploaded images"
 msgstr ""
 
-#: plugin.php:401
+#: plugin.php:400
 msgid "No images yet."
 msgstr ""
 
-#: plugin.php:409
+#: plugin.php:408
 msgid "Pages of images"
 msgstr ""
 
-#: plugin.php:411
+#: plugin.php:410
 msgid "Newer"
 msgstr ""
 
-#: plugin.php:412
+#: plugin.php:411
 #, php-format
 msgid "Page %1$s of %2$s"
 msgstr ""
 
-#: plugin.php:413
+#: plugin.php:412
 msgid "Older"
 msgstr ""
 
-#: plugin.php:419
+#: plugin.php:418
 msgid "Delete this image?"
 msgstr ""
 
-#: plugin.php:423
+#: plugin.php:422
 msgid "Cancel"
 msgstr ""
 
-#: plugin.php:424 plugin.php:483
+#: plugin.php:423 plugin.php:482
 msgid "Delete"
 msgstr ""
 
-#: plugin.php:460
+#: plugin.php:459
 msgid "Image address"
 msgstr ""
 
-#: plugin.php:462
+#: plugin.php:461
 msgid "Copy"
 msgstr ""
 
-#: plugin.php:468
+#: plugin.php:467
 #, php-format
 msgid "Copy %s"
 msgstr ""
 
-#: plugin.php:469
+#: plugin.php:468
 msgid "Copy link"
 msgstr ""
 
-#: plugin.php:471
+#: plugin.php:470
 msgid "Short link"
 msgstr ""
 
-#: plugin.php:475
+#: plugin.php:474
 #, php-format
 msgid "%s click"
 msgid_plural "%s clicks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: plugin.php:476
+#: plugin.php:475
 #, php-format
 msgid "statistics for %s"
 msgstr ""
 
-#: plugin.php:481
+#: plugin.php:480
 msgid "Create link"
+msgstr ""
+
+#: plugin.php:500
+msgid "Copied"
 msgstr ""

@@ -169,10 +169,9 @@
         clear_messages();
         if (await copy_text(input)) {
             button.focus();
-            button.dataset.label ??= word.data;
-            word.data = text.copied;
+            word.data = button.dataset.copied;
             setTimeout(() => { word.data = button.dataset.label; }, 2000);
-            add_message(text.copied + ' ' + input.value, 'done');
+            add_message(button.dataset.copied + ' ' + input.value, 'done');
         } else {
             add_message(text.copy_failed, 'error');
         }
