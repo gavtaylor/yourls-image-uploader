@@ -3,7 +3,7 @@
 Plugin Name: Image Uploader
 Plugin URI: https://github.com/gavtaylor/yourls-image-uploader
 Description: Paste, drop or choose an image on an admin page, and share its address or a short link to it.
-Version: 0.1.0
+Version: 0.1.1
 Author: Gavin Taylor
 Author URI: https://gavtaylor.uk
 */
@@ -12,7 +12,7 @@ if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
 // Everything here is prefixed gavtaylor_image_uploader_ (gavtaylor-iu- in HTML), so it
 // can't clash with YOURLS or another plugin.
-const GAVTAYLOR_IMAGE_UPLOADER_VERSION  = '0.1.0';
+const GAVTAYLOR_IMAGE_UPLOADER_VERSION  = '0.1.1';
 const GAVTAYLOR_IMAGE_UPLOADER_PAGE     = 'gavtaylor_image_uploader';
 const GAVTAYLOR_IMAGE_UPLOADER_DOMAIN   = 'gavtaylor_image_uploader'; // for translations
 const GAVTAYLOR_IMAGE_UPLOADER_PER_PAGE = 24;
@@ -354,7 +354,6 @@ function gavtaylor_image_uploader_script_text() {
         'failed'       => yourls__( 'Something went wrong on the server. Try again.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'empty_paste'  => yourls__( 'There is no image on the clipboard.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'empty_drop'   => yourls__( 'That was not an image file. Save the image first, or copy and paste it.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
-        'copy'         => yourls__( 'Copy', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'copied'       => yourls__( 'Copied', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'copy_failed'  => yourls__( 'Could not copy. The address is selected, so you can copy it yourself.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
         'link_created' => yourls__( 'Short link created.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
@@ -444,24 +443,33 @@ function gavtaylor_image_uploader_page_link( $number, $enabled, $label ) {
 
 /** One image in the list. Also sent back after an upload, for the page to insert. */
 function gavtaylor_image_uploader_card( $name, $links ) {
-    $url   = yourls_esc_attr( gavtaylor_image_uploader_url( $name ) );
-    $title = gavtaylor_image_uploader_title( $name );
-    $alt   = yourls_esc_attr( $title );
-    $meta  = yourls_esc_html(
+    $address = gavtaylor_image_uploader_url( $name );
+    $url     = yourls_esc_attr( $address );
+    $title   = gavtaylor_image_uploader_title( $name );
+    $alt     = yourls_esc_attr( $title );
+    $meta    = yourls_esc_html(
         gavtaylor_image_uploader_date( $name ) . ', ' .
         gavtaylor_image_uploader_size( filesize( GAVTAYLOR_IMAGE_UPLOADER_DIR . '/' . $name ) )
     );
-    $html  = <<<HTML
+    $html    = <<<HTML
         <li class="gavtaylor-iu-card" data-name="$name" data-url="$url">
             <a class="gavtaylor-iu-thumb" href="$url" target="_blank" rel="noopener"><img src="$url" alt="$alt" loading="lazy"></a>
             <p class="gavtaylor-iu-meta">$meta</p>
         HTML;
 
-    $html .= gavtaylor_image_uploader_address( yourls__( 'Image address', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), gavtaylor_image_uploader_url( $name ), $title );
+    $label   = yourls__( 'Image address', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN );
+    $html   .= gavtaylor_image_uploader_address( $label, $address, $title );
+    $buttons = gavtaylor_image_uploader_button( 'copy', yourls__( 'Copy', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $label . ', ' . $title, '', $address );
     foreach ( $links as $link ) {
-        $clicks = (int) $link->clicks;
-        $html  .= gavtaylor_image_uploader_address( yourls__( 'Short link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), yourls_link( $link->keyword ), $title, 'data-short' );
-        $html  .= sprintf(
+        $clicks   = (int) $link->clicks;
+        $short    = yourls_link( $link->keyword );
+        // With several links, each button says which one it copies.
+        $copy     = count( $links ) > 1
+            ? yourls_s( 'Copy %s', $link->keyword, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN )
+            : yourls__( 'Copy link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN );
+        $buttons .= gavtaylor_image_uploader_button( 'copy', $copy, $title, '', $short );
+        $html    .= gavtaylor_image_uploader_address( yourls__( 'Short link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $short, $title, 'data-short' );
+        $html    .= sprintf(
             '<p class="gavtaylor-iu-meta"><a class="gavtaylor-iu-stats" href="%s">%s<span class="gavtaylor-iu-hidden">, %s</span></a></p>',
             yourls_esc_attr( yourls_statlink( $link->keyword ) ),
             sprintf( yourls_n( '%s click', '%s clicks', $clicks, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $clicks ),
@@ -469,33 +477,30 @@ function gavtaylor_image_uploader_card( $name, $links ) {
         );
     }
 
-    $html .= '<div class="gavtaylor-iu-actions">';
     if ( !$links ) {
-        $html .= gavtaylor_image_uploader_button( 'link', yourls__( 'Create short link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $title );
+        $buttons .= gavtaylor_image_uploader_button( 'link', yourls__( 'Create link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $title );
     }
-    $html .= gavtaylor_image_uploader_button( 'delete', yourls__( 'Delete', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $title, 'gavtaylor-iu-danger' );
+    $buttons .= gavtaylor_image_uploader_button( 'delete', yourls__( 'Delete', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $title, 'gavtaylor-iu-danger' );
 
-    return $html . '</div></li>';
+    return $html . '<div class="gavtaylor-iu-actions">' . $buttons . '</div></li>';
 }
 
 function gavtaylor_image_uploader_address( $label, $url, $title, $attribute = '' ) {
-    $about = $label . ', ' . $title;
-
     return sprintf(
-        '<div class="gavtaylor-iu-address"><input type="text" readonly value="%s" aria-label="%s" %s>%s</div>',
+        '<input type="text" class="gavtaylor-iu-address" readonly value="%s" aria-label="%s" %s>',
         yourls_esc_attr( $url ),
-        yourls_esc_attr( $about ),
-        $attribute,
-        gavtaylor_image_uploader_button( 'copy', yourls__( 'Copy', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $about )
+        yourls_esc_attr( $label . ', ' . $title ),
+        $attribute
     );
 }
 
 /** A button, with what it acts on added for screen readers: the page has many alike. */
-function gavtaylor_image_uploader_button( $do, $label, $about, $class = '' ) {
+function gavtaylor_image_uploader_button( $do, $label, $about, $class = '', $value = '' ) {
     return sprintf(
-        '<button type="button" class="gavtaylor-iu-button %s" data-do="%s">%s<span class="gavtaylor-iu-hidden">, %s</span></button>',
+        '<button type="button" class="gavtaylor-iu-button %s" data-do="%s" value="%s">%s<span class="gavtaylor-iu-hidden">, %s</span></button>',
         $class,
         $do,
+        yourls_esc_attr( $value ),
         yourls_esc_html( $label ),
         yourls_esc_html( $about )
     );

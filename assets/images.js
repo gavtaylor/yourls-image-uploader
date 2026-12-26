@@ -163,13 +163,15 @@
     }
 
     async function copy(button) {
-        const input = button.parentElement.querySelector('input');
+        const input = [...button.closest('.gavtaylor-iu-card').querySelectorAll('input')]
+            .find((element) => element.value === button.value);
         const word = button.firstChild; // the visible word, not the hidden description after it
         clear_messages();
         if (await copy_text(input)) {
             button.focus();
+            button.dataset.label ??= word.data;
             word.data = text.copied;
-            setTimeout(() => { word.data = text.copy; }, 2000);
+            setTimeout(() => { word.data = button.dataset.label; }, 2000);
             add_message(text.copied + ' ' + input.value, 'done');
         } else {
             add_message(text.copy_failed, 'error');
@@ -184,7 +186,7 @@
             card.insertAdjacentHTML('afterend', data.html);
             const updated = card.nextElementSibling;
             card.remove();
-            updated.querySelector('[data-short]').nextElementSibling.focus();
+            [...updated.querySelectorAll('[data-do=copy]')].pop().focus();
             add_message(text.link_created, 'done');
         } catch (error) {
             button.disabled = false;
