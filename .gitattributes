@@ -1,0 +1,7 @@
+# Left out of the release archives, which only need the plugin itself.
+/.claude export-ignore
+/.gitattributes export-ignore
+/AGENTS.md export-ignore
+/dev export-ignore
+/docker-compose.yml export-ignore
+/tests export-ignore
