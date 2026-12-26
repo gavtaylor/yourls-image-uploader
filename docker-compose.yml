@@ -1,0 +1,32 @@
+services:
+  app:
+    build: dev
+    environment:
+      SITE_URL: "http://localhost:${PORT:-8150}"
+    ports:
+      - "127.0.0.1:${PORT:-8150}:80"
+    volumes:
+      - ./plugin.php:/var/www/yourls/user/plugins/yourls-image-uploader/plugin.php:ro
+      - ./assets:/var/www/yourls/user/plugins/yourls-image-uploader/assets:ro
+      - images:/var/www/yourls/i/ul
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: yourls
+      MARIADB_USER: yourls
+      MARIADB_PASSWORD: yourls
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 30
+
+volumes:
+  db:
+  images:
