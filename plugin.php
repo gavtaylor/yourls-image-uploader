@@ -3,36 +3,44 @@
 Plugin Name: Image Uploader
 Plugin URI: https://github.com/gavtaylor/yourls-image-uploader
 Description: Paste, drop or choose an image on an admin page, and share its address or a short link to it.
-Version: 1.0.0
+Version: 0.1.0
 Author: Gavin Taylor
 Author URI: https://gavtaylor.uk
 */
 
 if ( !defined( 'YOURLS_ABSPATH' ) ) die();
 
-const IMAGE_UPLOADER_VERSION  = '1.0.0';
-const IMAGE_UPLOADER_PAGE     = 'images';
-const IMAGE_UPLOADER_PER_PAGE = 24;
-const IMAGE_UPLOADER_TYPES    = [ 'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif' ];
+// Everything here is prefixed gavtaylor_image_uploader_ (gavtaylor-iu- in HTML), so it
+// can't clash with YOURLS or another plugin.
+const GAVTAYLOR_IMAGE_UPLOADER_VERSION  = '0.1.0';
+const GAVTAYLOR_IMAGE_UPLOADER_PAGE     = 'gavtaylor_image_uploader';
+const GAVTAYLOR_IMAGE_UPLOADER_DOMAIN   = 'gavtaylor_image_uploader'; // for translations
+const GAVTAYLOR_IMAGE_UPLOADER_PER_PAGE = 24;
+const GAVTAYLOR_IMAGE_UPLOADER_TYPES    = [ 'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif' ];
 
-yourls_add_action( 'plugins_loaded', 'image_uploader_init' );
-yourls_add_action( 'load-' . IMAGE_UPLOADER_PAGE, 'image_uploader_handle_request' );
-yourls_add_action( 'html_head_meta', 'image_uploader_head_meta' );
-yourls_add_action( 'html_head', 'image_uploader_head' );
+yourls_add_action( 'plugins_loaded', 'gavtaylor_image_uploader_init' );
+yourls_add_action( 'load-' . GAVTAYLOR_IMAGE_UPLOADER_PAGE, 'gavtaylor_image_uploader_handle_request' );
+yourls_add_action( 'html_head_meta', 'gavtaylor_image_uploader_head_meta' );
+yourls_add_action( 'html_head', 'gavtaylor_image_uploader_head' );
 
 /** Settings, each of which can be defined in user/config.php. */
-function image_uploader_init() {
-    if ( !defined( 'IMAGE_UPLOADER_DIR' ) ) {
-        define( 'IMAGE_UPLOADER_DIR', YOURLS_ABSPATH . '/uploads' );
+function gavtaylor_image_uploader_init() {
+    if ( !defined( 'GAVTAYLOR_IMAGE_UPLOADER_DIR' ) ) {
+        define( 'GAVTAYLOR_IMAGE_UPLOADER_DIR', YOURLS_ABSPATH . '/uploads' );
     }
-    if ( !defined( 'IMAGE_UPLOADER_URL' ) ) {
-        define( 'IMAGE_UPLOADER_URL', yourls_get_yourls_site() . '/uploads' );
+    if ( !defined( 'GAVTAYLOR_IMAGE_UPLOADER_URL' ) ) {
+        define( 'GAVTAYLOR_IMAGE_UPLOADER_URL', yourls_get_yourls_site() . '/uploads' );
     }
-    if ( !defined( 'IMAGE_UPLOADER_MAX_MB' ) ) {
-        define( 'IMAGE_UPLOADER_MAX_MB', 10 );
+    if ( !defined( 'GAVTAYLOR_IMAGE_UPLOADER_MAX_MB' ) ) {
+        define( 'GAVTAYLOR_IMAGE_UPLOADER_MAX_MB', 10 );
     }
 
-    yourls_register_plugin_page( IMAGE_UPLOADER_PAGE, 'Images', 'image_uploader_page' );
+    yourls_load_custom_textdomain( GAVTAYLOR_IMAGE_UPLOADER_DOMAIN, __DIR__ . '/languages' );
+    yourls_register_plugin_page(
+        GAVTAYLOR_IMAGE_UPLOADER_PAGE,
+        yourls__( 'Images', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'gavtaylor_image_uploader_page'
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -40,10 +48,14 @@ function image_uploader_init() {
 // ---------------------------------------------------------------------------
 
 /** Runs before YOURLS prints anything, so a POST can be answered with JSON. */
-function image_uploader_handle_request() {
+function gavtaylor_image_uploader_handle_request() {
     // YOURLS leaves its admin pages open to everyone when YOURLS_PRIVATE is off.
     if ( !defined( 'YOURLS_USER' ) ) {
-        yourls_die( 'You need to be logged in to use this page.', 'Not allowed', 403 );
+        yourls_die(
+            yourls__( 'You need to be logged in to use this page.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+            yourls__( 'Not allowed', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+            403
+        );
     }
 
     if ( $_SERVER['REQUEST_METHOD'] !== 'POST' ) {
@@ -52,151 +64,151 @@ function image_uploader_handle_request() {
 
     // PHP throws away the whole form, nonce included, when it is over post_max_size.
     if ( !$_POST && (int) ( $_SERVER['CONTENT_LENGTH'] ?? 0 ) > 0 ) {
-        image_uploader_fail( 413, image_uploader_too_big_message() );
+        gavtaylor_image_uploader_fail( 413, gavtaylor_image_uploader_too_big_message() );
     }
 
-    switch ( image_uploader_post( 'do' ) ) {
+    switch ( gavtaylor_image_uploader_post( 'do' ) ) {
         case 'upload':
-            image_uploader_check_nonce( 'upload' );
-            image_uploader_upload();
+            gavtaylor_image_uploader_check_nonce( 'upload' );
+            gavtaylor_image_uploader_upload();
             break;
         case 'delete':
-            image_uploader_check_nonce( 'delete' );
-            image_uploader_delete();
+            gavtaylor_image_uploader_check_nonce( 'delete' );
+            gavtaylor_image_uploader_delete();
             break;
         case 'link':
-            image_uploader_check_nonce( 'link' );
-            image_uploader_link();
+            gavtaylor_image_uploader_check_nonce( 'link' );
+            gavtaylor_image_uploader_link();
             break;
         default:
-            image_uploader_fail( 400, 'Unknown request.' );
+            gavtaylor_image_uploader_fail( 400, yourls__( 'Unknown request.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
     }
 }
 
-function image_uploader_upload() {
+function gavtaylor_image_uploader_upload() {
     $file  = $_FILES['image'] ?? [];
     $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
 
     if ( $error === UPLOAD_ERR_INI_SIZE || $error === UPLOAD_ERR_FORM_SIZE ) {
-        image_uploader_fail( 413, image_uploader_too_big_message() );
+        gavtaylor_image_uploader_fail( 413, gavtaylor_image_uploader_too_big_message() );
     }
     if ( $error !== UPLOAD_ERR_OK || !is_uploaded_file( $file['tmp_name'] ) ) {
-        image_uploader_fail( 422, 'No image was received. Try again.' );
+        gavtaylor_image_uploader_fail( 422, yourls__( 'No image was received. Try again.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
     }
-    if ( filesize( $file['tmp_name'] ) > image_uploader_max_bytes() ) {
-        image_uploader_fail( 413, image_uploader_too_big_message() );
+    if ( filesize( $file['tmp_name'] ) > gavtaylor_image_uploader_max_bytes() ) {
+        gavtaylor_image_uploader_fail( 413, gavtaylor_image_uploader_too_big_message() );
     }
 
     // The type comes from the content. The name and type the browser sent are never used.
     $size      = @getimagesize( $file['tmp_name'] );
-    $extension = IMAGE_UPLOADER_TYPES[ $size['mime'] ?? '' ] ?? null;
+    $extension = GAVTAYLOR_IMAGE_UPLOADER_TYPES[ $size['mime'] ?? '' ] ?? null;
     if ( !$extension ) {
-        image_uploader_fail( 422, 'Only PNG, JPEG and GIF images can be uploaded.' );
+        gavtaylor_image_uploader_fail( 422, yourls__( 'Only PNG, JPEG and GIF images can be uploaded.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
     }
 
-    $name = image_uploader_random_name() . '.' . $extension;
-    $path = IMAGE_UPLOADER_DIR . '/' . $name;
+    $name = gavtaylor_image_uploader_random_name() . '.' . $extension;
+    $path = GAVTAYLOR_IMAGE_UPLOADER_DIR . '/' . $name;
     // copy(), not move_uploaded_file(): a moved file keeps the temporary folder's
     // permissions, where a new one takes the image folder's (default ACLs included).
     if ( !@copy( $file['tmp_name'], $path ) ) {
         if ( is_file( $path ) ) {
             @unlink( $path );
         }
-        image_uploader_fail( 500, 'The image could not be saved.' );
+        gavtaylor_image_uploader_fail( 500, yourls__( 'The image could not be saved.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
     }
 
     $warning = '';
-    if ( image_uploader_post( 'shorten' ) === '1' ) {
-        $warning = image_uploader_create_link( $name );
+    if ( gavtaylor_image_uploader_post( 'shorten' ) === '1' ) {
+        $warning = gavtaylor_image_uploader_create_link( $name );
     }
 
-    image_uploader_respond( [
+    gavtaylor_image_uploader_respond( [
         'name'    => $name,
         'warning' => $warning,
-        'html'    => image_uploader_card( $name, image_uploader_links()[ $name ] ?? [] ),
+        'html'    => gavtaylor_image_uploader_card( $name, gavtaylor_image_uploader_links()[ $name ] ?? [] ),
     ] );
 }
 
-function image_uploader_delete() {
-    $name  = image_uploader_posted_image();
-    $links = image_uploader_links()[ $name ] ?? [];
+function gavtaylor_image_uploader_delete() {
+    $name  = gavtaylor_image_uploader_posted_image();
+    $links = gavtaylor_image_uploader_links()[ $name ] ?? [];
 
-    if ( !@unlink( IMAGE_UPLOADER_DIR . '/' . $name ) ) {
-        image_uploader_fail( 500, 'The image could not be deleted.' );
+    if ( !@unlink( GAVTAYLOR_IMAGE_UPLOADER_DIR . '/' . $name ) ) {
+        gavtaylor_image_uploader_fail( 500, yourls__( 'The image could not be deleted.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
     }
     foreach ( $links as $link ) {
         yourls_delete_link_by_keyword( $link->keyword );
     }
 
-    image_uploader_respond( [ 'name' => $name ] );
+    gavtaylor_image_uploader_respond( [ 'name' => $name ] );
 }
 
-function image_uploader_link() {
-    $name  = image_uploader_posted_image();
-    $links = image_uploader_links()[ $name ] ?? [];
+function gavtaylor_image_uploader_link() {
+    $name  = gavtaylor_image_uploader_posted_image();
+    $links = gavtaylor_image_uploader_links()[ $name ] ?? [];
 
     if ( !$links ) {
-        $error = image_uploader_create_link( $name );
+        $error = gavtaylor_image_uploader_create_link( $name );
         if ( $error ) {
-            image_uploader_fail( 500, $error );
+            gavtaylor_image_uploader_fail( 500, $error );
         }
-        $links = image_uploader_links()[ $name ] ?? [];
+        $links = gavtaylor_image_uploader_links()[ $name ] ?? [];
     }
 
-    image_uploader_respond( [ 'name' => $name, 'html' => image_uploader_card( $name, $links ) ] );
+    gavtaylor_image_uploader_respond( [ 'name' => $name, 'html' => gavtaylor_image_uploader_card( $name, $links ) ] );
 }
 
 /** Makes a short link for an image. Returns an error message, or '' if it worked. */
-function image_uploader_create_link( $name ) {
+function gavtaylor_image_uploader_create_link( $name ) {
     // Always give a title: without one YOURLS fetches the address to look for it.
-    $result = yourls_add_new_link( image_uploader_url( $name ), '', 'Image uploaded ' . image_uploader_date( $name ) );
+    $result = yourls_add_new_link( gavtaylor_image_uploader_url( $name ), '', gavtaylor_image_uploader_title( $name ) );
 
-    return ( $result['status'] ?? '' ) === 'success' ? '' : 'The short link could not be created.';
+    return ( $result['status'] ?? '' ) === 'success' ? '' : yourls__( 'The short link could not be created.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN );
 }
 
 /** The image named in the request, which must be one the page lists. */
-function image_uploader_posted_image() {
-    $name = image_uploader_post( 'name' );
-    if ( !image_uploader_is_image( $name ) ) {
-        image_uploader_fail( 404, 'That image no longer exists.' );
+function gavtaylor_image_uploader_posted_image() {
+    $name = gavtaylor_image_uploader_post( 'name' );
+    if ( !gavtaylor_image_uploader_is_image( $name ) ) {
+        gavtaylor_image_uploader_fail( 404, yourls__( 'That image no longer exists.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
     }
 
     return $name;
 }
 
-function image_uploader_post( $field ) {
+function gavtaylor_image_uploader_post( $field ) {
     $value = $_POST[ $field ] ?? '';
 
     return is_string( $value ) ? $value : '';
 }
 
-function image_uploader_check_nonce( $action ) {
+function gavtaylor_image_uploader_check_nonce( $action ) {
     // With a message, yourls_verify_nonce() prints it and stops, under the status set here.
-    image_uploader_json_headers( 403 );
+    gavtaylor_image_uploader_json_headers( 403 );
     yourls_verify_nonce(
-        'image_uploader_' . $action,
-        image_uploader_post( 'nonce' ),
+        'gavtaylor_image_uploader_' . $action,
+        gavtaylor_image_uploader_post( 'nonce' ),
         false,
-        json_encode( [ 'error' => 'This page has been open too long. Reload it and try again.' ] )
+        json_encode( [ 'error' => yourls__( 'This page has been open too long. Reload it and try again.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) ] )
     );
     http_response_code( 200 );
 }
 
-function image_uploader_json_headers( $status ) {
+function gavtaylor_image_uploader_json_headers( $status ) {
     http_response_code( $status );
     yourls_content_type_header( 'application/json' );
     yourls_no_cache_headers();
     header( 'X-Content-Type-Options: nosniff' );
 }
 
-function image_uploader_respond( $data, $status = 200 ) {
-    image_uploader_json_headers( $status );
+function gavtaylor_image_uploader_respond( $data, $status = 200 ) {
+    gavtaylor_image_uploader_json_headers( $status );
     echo json_encode( $data );
     exit;
 }
 
-function image_uploader_fail( $status, $message ) {
-    image_uploader_respond( [ 'error' => $message ], $status );
+function gavtaylor_image_uploader_fail( $status, $message ) {
+    gavtaylor_image_uploader_respond( [ 'error' => $message ], $status );
 }
 
 // ---------------------------------------------------------------------------
@@ -204,18 +216,18 @@ function image_uploader_fail( $status, $message ) {
 // ---------------------------------------------------------------------------
 
 /** True for the plain name of an image in the folder: no paths, no symlinks. */
-function image_uploader_is_image( $name ) {
-    $path = IMAGE_UPLOADER_DIR . '/' . $name;
+function gavtaylor_image_uploader_is_image( $name ) {
+    $path = GAVTAYLOR_IMAGE_UPLOADER_DIR . '/' . $name;
 
     return preg_match( '/^[A-Za-z0-9_-]+\.(png|jpe?g|gif)$/D', $name ) && is_file( $path ) && !is_link( $path );
 }
 
 /** Image names, newest first. */
-function image_uploader_images() {
+function gavtaylor_image_uploader_images() {
     $times = [];
-    foreach ( @scandir( IMAGE_UPLOADER_DIR ) ?: [] as $name ) {
-        if ( image_uploader_is_image( $name ) ) {
-            $times[ $name ] = filemtime( IMAGE_UPLOADER_DIR . '/' . $name );
+    foreach ( @scandir( GAVTAYLOR_IMAGE_UPLOADER_DIR ) ?: [] as $name ) {
+        if ( gavtaylor_image_uploader_is_image( $name ) ) {
+            $times[ $name ] = filemtime( GAVTAYLOR_IMAGE_UPLOADER_DIR . '/' . $name );
         }
     }
     arsort( $times );
@@ -223,15 +235,20 @@ function image_uploader_images() {
     return array_map( 'strval', array_keys( $times ) );
 }
 
-function image_uploader_url( $name ) {
-    return rtrim( IMAGE_UPLOADER_URL, '/' ) . '/' . $name;
+function gavtaylor_image_uploader_url( $name ) {
+    return rtrim( GAVTAYLOR_IMAGE_UPLOADER_URL, '/' ) . '/' . $name;
 }
 
-function image_uploader_date( $name ) {
-    return yourls_date_i18n( 'j M Y, H:i', yourls_get_timestamp( filemtime( IMAGE_UPLOADER_DIR . '/' . $name ) ) );
+function gavtaylor_image_uploader_date( $name ) {
+    return yourls_date_i18n( 'j M Y, H:i', yourls_get_timestamp( filemtime( GAVTAYLOR_IMAGE_UPLOADER_DIR . '/' . $name ) ) );
 }
 
-function image_uploader_random_name() {
+/** What an image is called in link titles and to screen readers. */
+function gavtaylor_image_uploader_title( $name ) {
+    return yourls_s( 'Image uploaded %s', gavtaylor_image_uploader_date( $name ), GAVTAYLOR_IMAGE_UPLOADER_DOMAIN );
+}
+
+function gavtaylor_image_uploader_random_name() {
     $data    = random_bytes( 16 );
     $data[6] = chr( ord( $data[6] ) & 0x0f | 0x40 );
     $data[8] = chr( ord( $data[8] ) & 0x3f | 0x80 );
@@ -243,20 +260,20 @@ function image_uploader_random_name() {
  * Short links to images, as [ image name => [ link, ... ] ].
  *
  * Read from YOURLS's own table, so links made anywhere else in YOURLS are found too. An
- * image can have two addresses: IMAGE_UPLOADER_URL, and the folder's own if it is inside
+ * image can have two addresses: GAVTAYLOR_IMAGE_UPLOADER_URL, and the folder's own if it is inside
  * the site.
  */
-function image_uploader_links() {
-    $bases = [ image_uploader_url( '' ) ];
-    if ( str_starts_with( IMAGE_UPLOADER_DIR, YOURLS_ABSPATH . '/' ) ) {
-        $bases[] = yourls_get_yourls_site() . substr( IMAGE_UPLOADER_DIR, strlen( YOURLS_ABSPATH ) ) . '/';
+function gavtaylor_image_uploader_links() {
+    $bases = [ gavtaylor_image_uploader_url( '' ) ];
+    if ( str_starts_with( GAVTAYLOR_IMAGE_UPLOADER_DIR, YOURLS_ABSPATH . '/' ) ) {
+        $bases[] = yourls_get_yourls_site() . substr( GAVTAYLOR_IMAGE_UPLOADER_DIR, strlen( YOURLS_ABSPATH ) ) . '/';
     }
 
     $links = [];
     foreach ( array_unique( $bases ) as $base ) {
         // Either scheme, as an old link may be http.
         $base = preg_replace( '#^https?:#i', '', $base );
-        $rows = yourls_get_db( 'read-image_uploader_links' )->fetchObjects(
+        $rows = yourls_get_db( 'read-gavtaylor_image_uploader_links' )->fetchObjects(
             'SELECT `keyword`, `url`, `clicks` FROM `' . YOURLS_DB_TABLE_URL . '` WHERE `url` LIKE :url ORDER BY `timestamp`',
             [ 'url' => 'http%' . addcslashes( $base, '\\%_' ) . '%' ]
         );
@@ -275,8 +292,8 @@ function image_uploader_links() {
 // ---------------------------------------------------------------------------
 
 /** The plugin's limit, or PHP's own where that is lower. */
-function image_uploader_max_bytes() {
-    $limits = [ (int) ( IMAGE_UPLOADER_MAX_MB * 1024 * 1024 ) ];
+function gavtaylor_image_uploader_max_bytes() {
+    $limits = [ (int) ( GAVTAYLOR_IMAGE_UPLOADER_MAX_MB * 1024 * 1024 ) ];
     foreach ( [ 'upload_max_filesize', 'post_max_size' ] as $setting ) {
         $bytes = ini_parse_quantity( ini_get( $setting ) );
         if ( $bytes > 0 ) { // 0 means no limit
@@ -287,150 +304,199 @@ function image_uploader_max_bytes() {
     return min( $limits );
 }
 
-function image_uploader_size( $bytes ) {
+function gavtaylor_image_uploader_size( $bytes ) {
     return $bytes >= 1024 * 1024
-        ? round( $bytes / 1024 / 1024, 1 ) . ' MB'
-        : max( 1, round( $bytes / 1024 ) ) . ' KB';
+        ? yourls_s( '%s MB', round( $bytes / 1024 / 1024, 1 ), GAVTAYLOR_IMAGE_UPLOADER_DOMAIN )
+        : yourls_s( '%s KB', max( 1, round( $bytes / 1024 ) ), GAVTAYLOR_IMAGE_UPLOADER_DOMAIN );
 }
 
-function image_uploader_too_big_message() {
-    return 'That image is too big. The limit is ' . image_uploader_size( image_uploader_max_bytes() ) . '.';
+function gavtaylor_image_uploader_too_big_message() {
+    return yourls_s(
+        'That image is too big. The limit is %s.',
+        gavtaylor_image_uploader_size( gavtaylor_image_uploader_max_bytes() ),
+        GAVTAYLOR_IMAGE_UPLOADER_DOMAIN
+    );
 }
 
 // ---------------------------------------------------------------------------
 // The page
 // ---------------------------------------------------------------------------
 
-function image_uploader_is_current_page( $args ) {
-    return $args[0] === 'plugin_page_' . IMAGE_UPLOADER_PAGE;
+function gavtaylor_image_uploader_is_current_page( $args ) {
+    return $args[0] === 'plugin_page_' . GAVTAYLOR_IMAGE_UPLOADER_PAGE;
 }
 
 /** YOURLS sets no viewport, so without this a phone shows the page zoomed out. */
-function image_uploader_head_meta( $args ) {
-    if ( image_uploader_is_current_page( $args ) ) {
+function gavtaylor_image_uploader_head_meta( $args ) {
+    if ( gavtaylor_image_uploader_is_current_page( $args ) ) {
         echo '<meta name="viewport" content="width=device-width, initial-scale=1" />' . "\n";
     }
 }
 
-function image_uploader_head( $args ) {
-    if ( image_uploader_is_current_page( $args ) ) {
+function gavtaylor_image_uploader_head( $args ) {
+    if ( gavtaylor_image_uploader_is_current_page( $args ) ) {
         $assets = yourls_plugin_url( __DIR__ ) . '/assets';
-        printf( '<link rel="stylesheet" href="%s/images.css?v=%s" />' . "\n", yourls_esc_attr( $assets ), IMAGE_UPLOADER_VERSION );
-        printf( '<script src="%s/images.js?v=%s" defer></script>' . "\n", yourls_esc_attr( $assets ), IMAGE_UPLOADER_VERSION );
+        printf( '<link rel="stylesheet" href="%s/images.css?v=%s" />' . "\n", yourls_esc_attr( $assets ), GAVTAYLOR_IMAGE_UPLOADER_VERSION );
+        printf( '<script src="%s/images.js?v=%s" defer></script>' . "\n", yourls_esc_attr( $assets ), GAVTAYLOR_IMAGE_UPLOADER_VERSION );
     }
 }
 
-function image_uploader_page() {
-    $images = image_uploader_images();
-    $links  = image_uploader_links();
-    $pages  = max( 1, (int) ceil( count( $images ) / IMAGE_UPLOADER_PER_PAGE ) );
-    $number = min( $pages, max( 1, (int) ( is_string( $_GET['p'] ?? '' ) ? ( $_GET['p'] ?? 1 ) : 1 ) ) );
-    $shown  = array_slice( $images, ( $number - 1 ) * IMAGE_UPLOADER_PER_PAGE, IMAGE_UPLOADER_PER_PAGE );
-    $max    = image_uploader_max_bytes();
-    ?>
-    <main role="main" id="image-uploader"
-        data-max-bytes="<?php echo $max; ?>"
-        data-too-big="<?php echo yourls_esc_attr( image_uploader_too_big_message() ); ?>"
-        data-nonce-upload="<?php echo yourls_create_nonce( 'image_uploader_upload' ); ?>"
-        data-nonce-delete="<?php echo yourls_create_nonce( 'image_uploader_delete' ); ?>"
-        data-nonce-link="<?php echo yourls_create_nonce( 'image_uploader_link' ); ?>">
-        <h2>Images</h2>
+/** The words the script shows. */
+function gavtaylor_image_uploader_script_text() {
+    return [
+        'waiting'      => yourls__( 'waiting…', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'uploading'    => yourls__( 'uploading…', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'uploaded'     => yourls__( 'uploaded.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'image'        => yourls__( 'Image', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'too_big'      => gavtaylor_image_uploader_too_big_message(),
+        'offline'      => yourls__( 'The server could not be reached. Check your connection and try again.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'logged_out'   => yourls__( 'You have been logged out. Reload the page to log in again.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'failed'       => yourls__( 'Something went wrong on the server. Try again.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'empty_paste'  => yourls__( 'There is no image on the clipboard.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'empty_drop'   => yourls__( 'That was not an image file. Save the image first, or copy and paste it.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'copy'         => yourls__( 'Copy', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'copied'       => yourls__( 'Copied', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'copy_failed'  => yourls__( 'Could not copy. The address is selected, so you can copy it yourself.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'link_created' => yourls__( 'Short link created.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'delete_text'  => yourls__( 'Links to it will stop working, and it can\'t be undone.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'delete_links' => yourls__( 'This also deletes:', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+        'deleted'      => yourls__( 'Image deleted.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ),
+    ];
+}
 
-        <?php if ( !is_dir( IMAGE_UPLOADER_DIR ) || !is_writable( IMAGE_UPLOADER_DIR ) ) { ?>
-            <p class="iu-message iu-error">Images can't be saved: the image folder is missing, or PHP can't write to it.</p>
+function gavtaylor_image_uploader_page() {
+    $images = gavtaylor_image_uploader_images();
+    $links  = gavtaylor_image_uploader_links();
+    $pages  = max( 1, (int) ceil( count( $images ) / GAVTAYLOR_IMAGE_UPLOADER_PER_PAGE ) );
+    $number = min( $pages, max( 1, (int) ( is_string( $_GET['p'] ?? '' ) ? ( $_GET['p'] ?? 1 ) : 1 ) ) );
+    $shown  = array_slice( $images, ( $number - 1 ) * GAVTAYLOR_IMAGE_UPLOADER_PER_PAGE, GAVTAYLOR_IMAGE_UPLOADER_PER_PAGE );
+    $max    = gavtaylor_image_uploader_max_bytes();
+    ?>
+    <main role="main" id="gavtaylor-iu"
+        data-max-bytes="<?php echo $max; ?>"
+        data-url="<?php echo yourls_esc_attr( gavtaylor_image_uploader_page_url() ); ?>"
+        data-text="<?php echo yourls_esc_attr( json_encode( gavtaylor_image_uploader_script_text() ) ); ?>"
+        data-nonce-upload="<?php echo yourls_create_nonce( 'gavtaylor_image_uploader_upload' ); ?>"
+        data-nonce-delete="<?php echo yourls_create_nonce( 'gavtaylor_image_uploader_delete' ); ?>"
+        data-nonce-link="<?php echo yourls_create_nonce( 'gavtaylor_image_uploader_link' ); ?>">
+        <h2><?php yourls_e( 'Images', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></h2>
+
+        <?php if ( !is_dir( GAVTAYLOR_IMAGE_UPLOADER_DIR ) || !is_writable( GAVTAYLOR_IMAGE_UPLOADER_DIR ) ) { ?>
+            <p class="gavtaylor-iu-message gavtaylor-iu-error"><?php yourls_e( 'Images can\'t be saved: the image folder is missing, or PHP can\'t write to it.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></p>
         <?php } ?>
 
-        <div class="iu-drop" id="iu-drop">
-            <p class="iu-drop-title">Paste or drop an image here</p>
+        <div class="gavtaylor-iu-drop" id="gavtaylor-iu-drop">
+            <p class="gavtaylor-iu-drop-title"><?php yourls_e( 'Paste or drop an image here', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></p>
             <p>
-                <input type="file" id="iu-file" class="iu-file" accept="image/png,image/jpeg,image/gif" multiple>
-                <label for="iu-file" class="iu-button iu-primary">Choose images</label>
+                <input type="file" id="gavtaylor-iu-file" class="gavtaylor-iu-file" accept="image/png,image/jpeg,image/gif" multiple>
+                <label for="gavtaylor-iu-file" class="gavtaylor-iu-button gavtaylor-iu-primary"><?php yourls_e( 'Choose images', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></label>
             </p>
-            <p class="iu-hint">PNG, JPEG or GIF, up to <?php echo image_uploader_size( $max ); ?></p>
-            <p><label class="iu-check"><input type="checkbox" id="iu-shorten"> Create a short link</label></p>
+            <p class="gavtaylor-iu-hint"><?php yourls_se( 'PNG, JPEG or GIF, up to %s', gavtaylor_image_uploader_size( $max ), GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></p>
+            <p><label class="gavtaylor-iu-check"><input type="checkbox" id="gavtaylor-iu-shorten"> <?php yourls_e( 'Create a short link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></label></p>
         </div>
-        <noscript><p class="iu-message iu-error">This page needs JavaScript.</p></noscript>
+        <noscript><p class="gavtaylor-iu-message gavtaylor-iu-error"><?php yourls_e( 'This page needs JavaScript.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></p></noscript>
 
-        <div id="iu-messages" role="status"></div>
+        <div id="gavtaylor-iu-messages" role="status"></div>
 
-        <h3 id="iu-heading" tabindex="-1">Uploaded images (<span id="iu-count"><?php echo count( $images ); ?></span>)</h3>
-        <p id="iu-empty"<?php echo $images ? ' hidden' : ''; ?>>No images yet.</p>
-        <ul id="iu-list" class="iu-list">
+        <h3 id="gavtaylor-iu-heading" tabindex="-1"><?php yourls_e( 'Uploaded images', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?> (<span id="gavtaylor-iu-count"><?php echo count( $images ); ?></span>)</h3>
+        <p id="gavtaylor-iu-empty"<?php echo $images ? ' hidden' : ''; ?>><?php yourls_e( 'No images yet.', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></p>
+        <ul id="gavtaylor-iu-list" class="gavtaylor-iu-list">
             <?php foreach ( $shown as $name ) {
-                echo image_uploader_card( $name, $links[ $name ] ?? [] );
+                echo gavtaylor_image_uploader_card( $name, $links[ $name ] ?? [] );
             } ?>
         </ul>
 
         <?php if ( $pages > 1 ) { ?>
-            <nav class="iu-pages" aria-label="Pages of images">
+            <nav class="gavtaylor-iu-pages" aria-label="<?php yourls_esc_attr_e( 'Pages of images', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?>">
                 <?php
-                image_uploader_page_link( $number - 1, $number > 1, 'Newer' );
-                echo "<span>Page $number of $pages</span>";
-                image_uploader_page_link( $number + 1, $number < $pages, 'Older' );
+                gavtaylor_image_uploader_page_link( $number - 1, $number > 1, yourls__( 'Newer', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
+                echo '<span>' . yourls_s( 'Page %1$s of %2$s', $number, $pages, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) . '</span>';
+                gavtaylor_image_uploader_page_link( $number + 1, $number < $pages, yourls__( 'Older', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) );
                 ?>
             </nav>
         <?php } ?>
 
-        <dialog id="iu-dialog" class="iu-dialog" aria-labelledby="iu-dialog-title" aria-describedby="iu-dialog-text">
-            <h3 id="iu-dialog-title">Delete this image?</h3>
-            <img id="iu-dialog-image" src="" alt="">
-            <p id="iu-dialog-text"></p>
-            <div class="iu-actions">
-                <button type="button" class="iu-button" id="iu-dialog-cancel" autofocus>Cancel</button>
-                <button type="button" class="iu-button iu-danger" id="iu-dialog-delete">Delete</button>
+        <dialog id="gavtaylor-iu-dialog" class="gavtaylor-iu-dialog" aria-labelledby="gavtaylor-iu-dialog-title" aria-describedby="gavtaylor-iu-dialog-text">
+            <h3 id="gavtaylor-iu-dialog-title"><?php yourls_e( 'Delete this image?', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></h3>
+            <img id="gavtaylor-iu-dialog-image" src="" alt="">
+            <p id="gavtaylor-iu-dialog-text"></p>
+            <div class="gavtaylor-iu-actions">
+                <button type="button" class="gavtaylor-iu-button" id="gavtaylor-iu-dialog-cancel" autofocus><?php yourls_e( 'Cancel', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></button>
+                <button type="button" class="gavtaylor-iu-button gavtaylor-iu-danger" id="gavtaylor-iu-dialog-delete"><?php yourls_e( 'Delete', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ); ?></button>
             </div>
         </dialog>
     </main>
     <?php
 }
 
-function image_uploader_page_link( $number, $enabled, $label ) {
+function gavtaylor_image_uploader_page_url() {
+    return yourls_admin_url( 'plugins.php?page=' . GAVTAYLOR_IMAGE_UPLOADER_PAGE );
+}
+
+function gavtaylor_image_uploader_page_link( $number, $enabled, $label ) {
     if ( $enabled ) {
-        $url = yourls_admin_url( 'plugins.php?page=' . IMAGE_UPLOADER_PAGE . '&p=' . $number );
-        printf( '<a class="iu-button" href="%s">%s</a>', yourls_esc_attr( $url ), $label );
+        $url = gavtaylor_image_uploader_page_url() . '&p=' . $number;
+        printf( '<a class="gavtaylor-iu-button" href="%s">%s</a>', yourls_esc_attr( $url ), $label );
     } else {
         echo '<span></span>';
     }
 }
 
 /** One image in the list. Also sent back after an upload, for the page to insert. */
-function image_uploader_card( $name, $links ) {
-    $url  = yourls_esc_attr( image_uploader_url( $name ) );
-    $date = yourls_esc_attr( image_uploader_date( $name ) );
-    $size = image_uploader_size( filesize( IMAGE_UPLOADER_DIR . '/' . $name ) );
-    $html = <<<HTML
-        <li class="iu-card" data-name="$name" data-url="$url">
-            <a class="iu-thumb" href="$url" target="_blank" rel="noopener"><img src="$url" alt="Image uploaded $date" loading="lazy"></a>
-            <p class="iu-meta">$date, $size</p>
+function gavtaylor_image_uploader_card( $name, $links ) {
+    $url   = yourls_esc_attr( gavtaylor_image_uploader_url( $name ) );
+    $title = gavtaylor_image_uploader_title( $name );
+    $alt   = yourls_esc_attr( $title );
+    $meta  = yourls_esc_html(
+        gavtaylor_image_uploader_date( $name ) . ', ' .
+        gavtaylor_image_uploader_size( filesize( GAVTAYLOR_IMAGE_UPLOADER_DIR . '/' . $name ) )
+    );
+    $html  = <<<HTML
+        <li class="gavtaylor-iu-card" data-name="$name" data-url="$url">
+            <a class="gavtaylor-iu-thumb" href="$url" target="_blank" rel="noopener"><img src="$url" alt="$alt" loading="lazy"></a>
+            <p class="gavtaylor-iu-meta">$meta</p>
         HTML;
 
-    $html .= image_uploader_address( 'Image address', $url, $date );
+    $html .= gavtaylor_image_uploader_address( yourls__( 'Image address', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), gavtaylor_image_uploader_url( $name ), $title );
     foreach ( $links as $link ) {
         $clicks = (int) $link->clicks;
-        $html  .= image_uploader_address( 'Short link', yourls_esc_attr( yourls_link( $link->keyword ) ), $date, 'data-short' );
+        $html  .= gavtaylor_image_uploader_address( yourls__( 'Short link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), yourls_link( $link->keyword ), $title, 'data-short' );
         $html  .= sprintf(
-            '<p class="iu-meta"><a class="iu-stats" href="%s">%s %s<span class="iu-hidden">, statistics for %s</span></a></p>',
+            '<p class="gavtaylor-iu-meta"><a class="gavtaylor-iu-stats" href="%s">%s<span class="gavtaylor-iu-hidden">, %s</span></a></p>',
             yourls_esc_attr( yourls_statlink( $link->keyword ) ),
-            $clicks,
-            $clicks === 1 ? 'click' : 'clicks',
-            yourls_esc_html( $link->keyword )
+            sprintf( yourls_n( '%s click', '%s clicks', $clicks, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $clicks ),
+            yourls_esc_html( yourls_s( 'statistics for %s', $link->keyword, GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ) )
         );
     }
 
-    $html .= '<div class="iu-actions">';
+    $html .= '<div class="gavtaylor-iu-actions">';
     if ( !$links ) {
-        $html .= '<button type="button" class="iu-button" data-do="link">Create short link<span class="iu-hidden"> for image uploaded ' . $date . '</span></button>';
+        $html .= gavtaylor_image_uploader_button( 'link', yourls__( 'Create short link', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $title );
     }
-    $html .= '<button type="button" class="iu-button iu-danger" data-do="delete">Delete<span class="iu-hidden"> image uploaded ' . $date . '</span></button>';
+    $html .= gavtaylor_image_uploader_button( 'delete', yourls__( 'Delete', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $title, 'gavtaylor-iu-danger' );
 
     return $html . '</div></li>';
 }
 
-function image_uploader_address( $label, $url, $date, $attribute = '' ) {
-    return <<<HTML
-        <div class="iu-address">
-            <input type="text" readonly value="$url" aria-label="$label, image uploaded $date" $attribute>
-            <button type="button" class="iu-button" data-do="copy">Copy<span class="iu-hidden"> $label, image uploaded $date</span></button>
-        </div>
-        HTML;
+function gavtaylor_image_uploader_address( $label, $url, $title, $attribute = '' ) {
+    $about = $label . ', ' . $title;
+
+    return sprintf(
+        '<div class="gavtaylor-iu-address"><input type="text" readonly value="%s" aria-label="%s" %s>%s</div>',
+        yourls_esc_attr( $url ),
+        yourls_esc_attr( $about ),
+        $attribute,
+        gavtaylor_image_uploader_button( 'copy', yourls__( 'Copy', GAVTAYLOR_IMAGE_UPLOADER_DOMAIN ), $about )
+    );
+}
+
+/** A button, with what it acts on added for screen readers: the page has many alike. */
+function gavtaylor_image_uploader_button( $do, $label, $about, $class = '' ) {
+    return sprintf(
+        '<button type="button" class="gavtaylor-iu-button %s" data-do="%s">%s<span class="gavtaylor-iu-hidden">, %s</span></button>',
+        $class,
+        $do,
+        yourls_esc_html( $label ),
+        yourls_esc_html( $about )
+    );
 }

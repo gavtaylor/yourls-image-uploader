@@ -1,0 +1,232 @@
+# Copyright (C) 2026 Gavin Taylor
+# This file is distributed under the same license as the YOURLS Image Uploader package.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: YOURLS Image Uploader\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 17:58+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+#: plugin.php:41 plugin.php:382
+msgid "Images"
+msgstr ""
+
+#: plugin.php:55
+msgid "You need to be logged in to use this page."
+msgstr ""
+
+#: plugin.php:56
+msgid "Not allowed"
+msgstr ""
+
+#: plugin.php:84
+msgid "Unknown request."
+msgstr ""
+
+#: plugin.php:96
+msgid "No image was received. Try again."
+msgstr ""
+
+#: plugin.php:106
+msgid "Only PNG, JPEG and GIF images can be uploaded."
+msgstr ""
+
+#: plugin.php:117
+msgid "The image could not be saved."
+msgstr ""
+
+#: plugin.php:137
+msgid "The image could not be deleted."
+msgstr ""
+
+#: plugin.php:166
+msgid "The short link could not be created."
+msgstr ""
+
+#: plugin.php:173
+msgid "That image no longer exists."
+msgstr ""
+
+#: plugin.php:192
+msgid "This page has been open too long. Reload it and try again."
+msgstr ""
+
+#: plugin.php:248
+#, php-format
+msgid "Image uploaded %s"
+msgstr ""
+
+#: plugin.php:309
+#, php-format
+msgid "%s MB"
+msgstr ""
+
+#: plugin.php:310
+#, php-format
+msgid "%s KB"
+msgstr ""
+
+#: plugin.php:315
+#, php-format
+msgid "That image is too big. The limit is %s."
+msgstr ""
+
+#: plugin.php:347
+msgid "waiting…"
+msgstr ""
+
+#: plugin.php:348
+msgid "uploading…"
+msgstr ""
+
+#: plugin.php:349
+msgid "uploaded."
+msgstr ""
+
+#: plugin.php:350
+msgid "Image"
+msgstr ""
+
+#: plugin.php:352
+msgid "The server could not be reached. Check your connection and try again."
+msgstr ""
+
+#: plugin.php:353
+msgid "You have been logged out. Reload the page to log in again."
+msgstr ""
+
+#: plugin.php:354
+msgid "Something went wrong on the server. Try again."
+msgstr ""
+
+#: plugin.php:355
+msgid "There is no image on the clipboard."
+msgstr ""
+
+#: plugin.php:356
+msgid "That was not an image file. Save the image first, or copy and paste it."
+msgstr ""
+
+#: plugin.php:357 plugin.php:489
+msgid "Copy"
+msgstr ""
+
+#: plugin.php:358
+msgid "Copied"
+msgstr ""
+
+#: plugin.php:359
+msgid "Could not copy. The address is selected, so you can copy it yourself."
+msgstr ""
+
+#: plugin.php:360
+msgid "Short link created."
+msgstr ""
+
+#: plugin.php:361
+msgid "Links to it will stop working, and it can't be undone."
+msgstr ""
+
+#: plugin.php:362
+msgid "This also deletes:"
+msgstr ""
+
+#: plugin.php:363
+msgid "Image deleted."
+msgstr ""
+
+#: plugin.php:385
+msgid ""
+"Images can't be saved: the image folder is missing, or PHP can't write to it."
+msgstr ""
+
+#: plugin.php:389
+msgid "Paste or drop an image here"
+msgstr ""
+
+#: plugin.php:392
+msgid "Choose images"
+msgstr ""
+
+#: plugin.php:394
+#, php-format
+msgid "PNG, JPEG or GIF, up to %s"
+msgstr ""
+
+#: plugin.php:395
+msgid "Create a short link"
+msgstr ""
+
+#: plugin.php:397
+msgid "This page needs JavaScript."
+msgstr ""
+
+#: plugin.php:401
+msgid "Uploaded images"
+msgstr ""
+
+#: plugin.php:402
+msgid "No images yet."
+msgstr ""
+
+#: plugin.php:410
+msgid "Pages of images"
+msgstr ""
+
+#: plugin.php:412
+msgid "Newer"
+msgstr ""
+
+#: plugin.php:413
+#, php-format
+msgid "Page %1$s of %2$s"
+msgstr ""
+
+#: plugin.php:414
+msgid "Older"
+msgstr ""
+
+#: plugin.php:420
+msgid "Delete this image?"
+msgstr ""
+
+#: plugin.php:424
+msgid "Cancel"
+msgstr ""
+
+#: plugin.php:425 plugin.php:476
+msgid "Delete"
+msgstr ""
+
+#: plugin.php:460
+msgid "Image address"
+msgstr ""
+
+#: plugin.php:463
+msgid "Short link"
+msgstr ""
+
+#: plugin.php:467
+#, php-format
+msgid "%s click"
+msgid_plural "%s clicks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: plugin.php:468
+#, php-format
+msgid "statistics for %s"
+msgstr ""
+
+#: plugin.php:474
+msgid "Create short link"
+msgstr ""

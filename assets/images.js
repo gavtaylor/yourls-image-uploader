@@ -1,33 +1,34 @@
 (() => {
     'use strict';
 
-    const page = document.getElementById('image-uploader');
-    const drop = document.getElementById('iu-drop');
-    const file = document.getElementById('iu-file');
-    const shorten = document.getElementById('iu-shorten');
-    const messages = document.getElementById('iu-messages');
-    const heading = document.getElementById('iu-heading');
-    const count = document.getElementById('iu-count');
-    const empty = document.getElementById('iu-empty');
-    const list = document.getElementById('iu-list');
-    const dialog = document.getElementById('iu-dialog');
-    const dialogImage = document.getElementById('iu-dialog-image');
-    const dialogText = document.getElementById('iu-dialog-text');
-    const dialogDelete = document.getElementById('iu-dialog-delete');
+    const page = document.getElementById('gavtaylor-iu');
+    const drop = document.getElementById('gavtaylor-iu-drop');
+    const file = document.getElementById('gavtaylor-iu-file');
+    const shorten = document.getElementById('gavtaylor-iu-shorten');
+    const messages = document.getElementById('gavtaylor-iu-messages');
+    const heading = document.getElementById('gavtaylor-iu-heading');
+    const count = document.getElementById('gavtaylor-iu-count');
+    const empty = document.getElementById('gavtaylor-iu-empty');
+    const list = document.getElementById('gavtaylor-iu-list');
+    const dialog = document.getElementById('gavtaylor-iu-dialog');
+    const dialog_image = document.getElementById('gavtaylor-iu-dialog-image');
+    const dialog_text = document.getElementById('gavtaylor-iu-dialog-text');
+    const dialog_delete = document.getElementById('gavtaylor-iu-dialog-delete');
 
+    const text = JSON.parse(page.dataset.text);
     let queue = Promise.resolve();
     let deleting = null;
 
     // Messages -------------------------------------------------------------
 
-    function setMessage(element, text, kind) {
-        element.className = 'iu-message' + (kind ? ' iu-' + kind : '');
-        element.textContent = text;
+    function set_message(element, message, kind) {
+        element.className = 'gavtaylor-iu-message' + (kind ? ' gavtaylor-iu-' + kind : '');
+        element.textContent = message;
     }
 
-    function addMessage(text, kind) {
+    function add_message(message, kind) {
         const element = document.createElement('p');
-        setMessage(element, text, kind);
+        set_message(element, message, kind);
         messages.append(element);
         if (kind === 'error') {
             element.scrollIntoView({ block: 'nearest' }); // the button may be far down the list
@@ -36,8 +37,8 @@
     }
 
     // Starting something new clears what the last action said, but not work in progress.
-    function clearMessages() {
-        messages.querySelectorAll('.iu-done, .iu-error').forEach((element) => element.remove());
+    function clear_messages() {
+        messages.querySelectorAll('.gavtaylor-iu-done, .gavtaylor-iu-error').forEach((element) => element.remove());
     }
 
     // Requests -------------------------------------------------------------
@@ -50,12 +51,12 @@
 
         let response;
         try {
-            response = await fetch(location.pathname + '?page=images', { method: 'POST', body });
+            response = await fetch(page.dataset.url, { method: 'POST', body });
         } catch {
-            throw new Error('The server could not be reached. Check your connection and try again.');
+            throw new Error(text.offline);
         }
         if (response.status === 413) {
-            throw new Error(page.dataset.tooBig);
+            throw new Error(text.too_big);
         }
 
         let data;
@@ -64,11 +65,11 @@
         } catch {
             // YOURLS answers with its login page once the login has run out.
             throw new Error(response.ok
-                ? 'You have been logged out. Reload the page to log in again.'
-                : 'Something went wrong on the server. Try again.');
+                ? text.logged_out
+                : text.failed);
         }
         if (!response.ok || data.error) {
-            throw new Error(data.error || 'Something went wrong on the server. Try again.');
+            throw new Error(data.error || text.failed);
         }
         return data;
     }
@@ -76,31 +77,31 @@
     // Uploading ------------------------------------------------------------
 
     function upload(image) {
-        const label = image.name || 'Image';
-        const message = addMessage(label + ': waiting…');
+        const label = image.name || text.image;
+        const message = add_message(label + ': ' + text.waiting);
         const fields = { image, shorten: shorten.checked ? '1' : '' };
 
         queue = queue.then(async () => {
             if (image.size > Number(page.dataset.maxBytes)) {
-                setMessage(message, label + ': ' + page.dataset.tooBig, 'error');
+                set_message(message, label + ': ' + text.too_big, 'error');
                 return;
             }
-            setMessage(message, label + ': uploading…');
+            set_message(message, label + ': ' + text.uploading);
             try {
                 const data = await send('upload', fields);
                 list.insertAdjacentHTML('afterbegin', data.html);
-                changeCount(1);
-                setMessage(message, label + ': uploaded.' + (data.warning ? ' ' + data.warning : ''), data.warning ? 'error' : 'done');
+                change_count(1);
+                set_message(message, label + ': ' + text.uploaded + (data.warning ? ' ' + data.warning : ''), data.warning ? 'error' : 'done');
             } catch (error) {
-                setMessage(message, label + ': ' + error.message, 'error');
+                set_message(message, label + ': ' + error.message, 'error');
             }
         });
     }
 
-    function uploadAll(files, nothing) {
-        clearMessages();
+    function upload_all(files, nothing) {
+        clear_messages();
         if (!files.length) {
-            addMessage(nothing, 'error');
+            add_message(nothing, 'error');
         }
         [...files].forEach(upload);
     }
@@ -109,7 +110,7 @@
         const files = [...file.files];
         file.value = ''; // so the same file can be chosen again
         if (files.length) {
-            uploadAll(files);
+            upload_all(files);
         }
     });
 
@@ -118,39 +119,39 @@
             return;
         }
         event.preventDefault();
-        uploadAll(event.clipboardData.files, 'There is no image on the clipboard.');
+        upload_all(event.clipboardData.files, text.empty_paste);
     });
 
     // Listen on the whole window: a drop that misses the box would otherwise open the
     // image in place of the page.
-    let dragDepth = 0;
+    let drag_depth = 0;
     window.addEventListener('dragenter', () => {
-        dragDepth++;
-        drop.classList.add('iu-over');
+        drag_depth++;
+        drop.classList.add('gavtaylor-iu-over');
     });
     window.addEventListener('dragleave', () => {
-        dragDepth = Math.max(0, dragDepth - 1);
-        drop.classList.toggle('iu-over', dragDepth > 0);
+        drag_depth = Math.max(0, drag_depth - 1);
+        drop.classList.toggle('gavtaylor-iu-over', drag_depth > 0);
     });
     window.addEventListener('dragover', (event) => event.preventDefault());
     window.addEventListener('drop', (event) => {
         event.preventDefault();
-        dragDepth = 0;
-        drop.classList.remove('iu-over');
+        drag_depth = 0;
+        drop.classList.remove('gavtaylor-iu-over');
         if (!dialog.open) {
-            uploadAll(event.dataTransfer.files, 'That was not an image file. Save the image first, or copy and paste it.');
+            upload_all(event.dataTransfer.files, text.empty_drop);
         }
     });
 
     // The list -------------------------------------------------------------
 
-    function changeCount(by) {
+    function change_count(by) {
         const total = Number(count.textContent) + by;
         count.textContent = total;
         empty.hidden = total > 0;
     }
 
-    async function copyText(input) {
+    async function copy_text(input) {
         try {
             await navigator.clipboard.writeText(input.value);
             return true;
@@ -163,62 +164,62 @@
 
     async function copy(button) {
         const input = button.parentElement.querySelector('input');
-        const text = button.firstChild; // the visible word, not the hidden description after it
-        clearMessages();
-        if (await copyText(input)) {
+        const word = button.firstChild; // the visible word, not the hidden description after it
+        clear_messages();
+        if (await copy_text(input)) {
             button.focus();
-            text.data = 'Copied';
-            setTimeout(() => { text.data = 'Copy'; }, 2000);
-            addMessage('Copied ' + input.value, 'done');
+            word.data = text.copied;
+            setTimeout(() => { word.data = text.copy; }, 2000);
+            add_message(text.copied + ' ' + input.value, 'done');
         } else {
-            addMessage('Could not copy. The address is selected, so you can copy it yourself.', 'error');
+            add_message(text.copy_failed, 'error');
         }
     }
 
-    async function createLink(card, button) {
+    async function create_link(card, button) {
         button.disabled = true;
-        clearMessages();
+        clear_messages();
         try {
             const data = await send('link', { name: card.dataset.name });
             card.insertAdjacentHTML('afterend', data.html);
             const updated = card.nextElementSibling;
             card.remove();
             updated.querySelector('[data-short]').nextElementSibling.focus();
-            addMessage('Short link created.', 'done');
+            add_message(text.link_created, 'done');
         } catch (error) {
             button.disabled = false;
             button.focus();
-            addMessage(error.message, 'error');
+            add_message(error.message, 'error');
         }
     }
 
-    function askToDelete(card) {
+    function ask_to_delete(card) {
         const links = [...card.querySelectorAll('[data-short]')].map((input) => input.value);
         deleting = card;
-        dialogImage.src = card.dataset.url;
-        dialogText.textContent = 'Links to it will stop working, and it can\'t be undone.'
-            + (links.length ? ' This also deletes ' + links.join(' and ') + '.' : '');
+        dialog_image.src = card.dataset.url;
+        dialog_text.textContent = text.delete_text
+            + (links.length ? ' ' + text.delete_links + ' ' + links.join(', ') : '');
         dialog.showModal();
     }
 
-    document.getElementById('iu-dialog-cancel').addEventListener('click', () => dialog.close());
+    document.getElementById('gavtaylor-iu-dialog-cancel').addEventListener('click', () => dialog.close());
 
-    dialogDelete.addEventListener('click', async () => {
+    dialog_delete.addEventListener('click', async () => {
         const card = deleting;
-        dialogDelete.disabled = true;
-        clearMessages();
+        dialog_delete.disabled = true;
+        clear_messages();
         try {
             await send('delete', { name: card.dataset.name });
             dialog.close();
             card.remove();
-            changeCount(-1);
+            change_count(-1);
             heading.focus(); // the button that had focus has gone
-            addMessage('Image deleted.', 'done');
+            add_message(text.deleted, 'done');
         } catch (error) {
             dialog.close();
-            addMessage(error.message, 'error');
+            add_message(error.message, 'error');
         }
-        dialogDelete.disabled = false;
+        dialog_delete.disabled = false;
     });
 
     list.addEventListener('click', (event) => {
@@ -230,13 +231,13 @@
         if (!button) {
             return;
         }
-        const card = button.closest('.iu-card');
+        const card = button.closest('.gavtaylor-iu-card');
         if (button.dataset.do === 'copy') {
             copy(button);
         } else if (button.dataset.do === 'link') {
-            createLink(card, button);
+            create_link(card, button);
         } else {
-            askToDelete(card);
+            ask_to_delete(card);
         }
     });
 })();

@@ -3,7 +3,7 @@
 import http.cookiejar, json, os, re, struct, subprocess, sys, urllib.error, urllib.parse, urllib.request, zlib
 
 SITE = os.environ.get('SITE_URL', 'http://localhost:8150')
-PAGE = SITE + '/admin/plugins.php?page=images'
+PAGE = SITE + '/admin/plugins.php?page=gavtaylor_image_uploader'
 failures = 0
 
 
@@ -74,7 +74,7 @@ def files():
 
 # Logged out
 status, _, body = request(anonymous, PAGE)
-check('logged out: page shows the login form', b'name="password"' in body and b'image-uploader' not in body)
+check('logged out: page shows the login form', b'name="password"' in body and b'id="gavtaylor-iu"' not in body)
 before = files()
 status, _, body = request(anonymous, PAGE, {'do': 'upload', 'nonce': 'x'}, png())
 check('logged out: upload refused', b'name="password"' in body and files() == before, body[:200])
@@ -86,7 +86,7 @@ _, _, body = request(user, PAGE)
 nonce = re.search(rb'name="nonce" value="(\w+)"', body)[1].decode()
 login = urllib.parse.urlencode({'username': 'admin@example.com', 'password': 'letmein123', 'nonce': nonce}).encode()
 body = user.open(PAGE, login).read().decode()
-check('login returns to the page', 'id="image-uploader"' in body)
+check('login returns to the page', 'id="gavtaylor-iu"' in body)
 nonces = dict(re.findall(r'data-nonce-(\w+)="(\w+)"', body))
 check('PHP limits raised for admin', 'up to 10 MB' in body)
 

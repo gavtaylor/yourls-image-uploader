@@ -2,7 +2,8 @@
 # image folder, which is the only place PHP can write.
 FROM php:8.5-fpm
 
-ARG YOURLS_VERSION=1.10.6
+# A release, or refs/heads/master for YOURLS's development version.
+ARG YOURLS_REF=refs/tags/1.10.6
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends apache2 \
@@ -13,7 +14,7 @@ RUN apt-get update \
     && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
     && rm -rf /var/www/html \
     && mkdir -p /var/www/yourls \
-    && curl -fsSL "https://github.com/YOURLS/YOURLS/archive/refs/tags/${YOURLS_VERSION}.tar.gz" \
+    && curl -fsSL "https://github.com/YOURLS/YOURLS/archive/${YOURLS_REF}.tar.gz" \
         | tar xz -C /var/www/yourls --strip-components=1 \
     && mkdir -p /var/www/yourls/i/ul \
     && chown -R root:root /var/www/yourls \

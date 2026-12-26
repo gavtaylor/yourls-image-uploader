@@ -5,3 +5,4 @@
 /dev export-ignore
 /docker-compose.yml export-ignore
 /tests export-ignore
+/screenshot.jpg export-ignore

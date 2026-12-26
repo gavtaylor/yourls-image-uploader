@@ -16,9 +16,9 @@ define( 'YOURLS_NO_HASH_PASSWORD', true );
 $yourls_user_passwords = [ 'admin@example.com' => 'letmein123' ];
 
 define( 'YOURLS_URL_CONVERT', 36 );
-define( 'YOURLS_DEBUG', false );
+define( 'YOURLS_DEBUG', true );
 $yourls_reserved_URL = [];
 
-define( 'IMAGE_UPLOADER_DIR', '/var/www/yourls/i/ul' );
-define( 'IMAGE_UPLOADER_URL', YOURLS_SITE . '/i' );
-define( 'IMAGE_UPLOADER_MAX_MB', 10 );
+define( 'GAVTAYLOR_IMAGE_UPLOADER_DIR', '/var/www/yourls/i/ul' );
+define( 'GAVTAYLOR_IMAGE_UPLOADER_URL', YOURLS_SITE . '/i' );
+define( 'GAVTAYLOR_IMAGE_UPLOADER_MAX_MB', 10 );
